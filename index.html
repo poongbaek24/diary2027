@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 인생 다이어리&amp;가계부 with 풍백</title>
+<meta name="claude:search" content="장기, 중기, 단기 목표와 2027년 월별 계획, 달력 일정을 적는 핸드폰용 다이어리입니다. 적은 내용은 사용하는 기기에 저장됩니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8f8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="인생 다이어리">
+<style>
+/* 4쪽 + 하단 탭. 달력은 화면 폭을 최대한 사용 */
+:root{--bg:#f6f8f8;--card:#ffffff;--ink:#2e3938;--sub:#788584;--line:#e3e9e8;--accent:#3d8b7d;--on:#fff;--soft:#e6f3ef;--mint:#eef7f4;--gray:#eef1f1;--sky:#e8f3fb;--pink:#fcecf0;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Gowun Dodum',sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 90px}h1{font:700 1.4rem 'Gowun Batang',serif;margin:0 0 14px}
+h2{font:700 1.05rem 'Gowun Batang',serif;margin:0 0 6px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{resize:vertical}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+.block{margin-bottom:18px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+<div class="top"><span>2027 My Life Diary+Budget <small>with poong.baek</small></span><button id="jpg" aria-label="이 화면을 그림으로 저장">↓ 저장</button></div>
+<p id="warn" role="alert" hidden></p>
+<section class="page">
+<h1>나의 목표</h1>
+<div class="block"><h2>1. 장기 목표 (15~20년)</h2><textarea id="long" data-k="long" rows="4"></textarea></div>
+<div class="block"><h2>2. 중기 목표 (5년)</h2><textarea id="mid" data-k="mid" rows="4"></textarea></div>
+<div class="block"><h2>3. 단기 목표 (1년)</h2><textarea id="short" data-k="short" rows="4"></textarea></div>
+<style>
+.backup{border-top:1px solid var(--line);padding-top:12px;color:var(--sub);font-size:.85rem}
+.backup button{margin:4px 4px 0 0}
+</style>
+<div class="backup">적은 내용은 이 핸드폰에만 저장돼요. 가끔 백업해 두세요.<br>
+<button id="export">백업 저장</button><button id="import">백업 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden>
+<p id="msg" role="status"></p><button id="apply" hidden>지금 내용을 백업으로 바꾸기</button></div>
+</section>
+
+<style>
+.goal{background:var(--soft);border-radius:14px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;margin-bottom:22px}
+.num{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}.num b{padding-top:10px;color:var(--accent)}
+</style>
+<section class="page" hidden>
+<h1>2027년 목표</h1>
+<div class="goal" id="goal"></div>
+<h2>목표를 이루기 위해 올해 달성할 세 가지</h2>
+<div class="num"><b>1</b><textarea id="a1" data-k="a1" rows="3" aria-label="달성할 항목 1"></textarea></div>
+<div class="num"><b>2</b><textarea id="a2" data-k="a2" rows="3" aria-label="달성할 항목 2"></textarea></div>
+<div class="num"><b>3</b><textarea id="a3" data-k="a3" rows="3" aria-label="달성할 항목 3"></textarea></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:28px 0 22px">
+<div class="block"><h2 id="ygoodt">올해 잘한 점</h2><textarea data-k="ygood" rows="4" aria-labelledby="ygoodt"></textarea></div>
+<div class="block"><h2 id="yfixt">올해 수정할 점</h2><textarea data-k="yfix" rows="4" aria-labelledby="yfixt"></textarea></div>
+</section>
+
+<style>
+.hint{color:var(--sub);font-size:.85rem;margin:-8px 0 8px}
+.scroll{overflow:auto;margin:0 -8px;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:separate;border-spacing:0}th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;vertical-align:top}
+thead th{text-align:center;position:sticky;top:0;background:var(--soft);padding:6px;font-size:.9rem;z-index:1}
+tbody th{position:sticky;left:0;background:var(--soft);width:84px;min-width:84px;max-width:84px;padding:6px;font-size:.78rem;font-weight:400;text-align:left;overflow-wrap:anywhere}
+thead th:first-child{left:0;z-index:2}
+td textarea{display:block;width:128px;height:clamp(56px,calc((100vh - 300px)/5),112px);height:clamp(56px,calc((100svh - 275px - env(safe-area-inset-bottom))/5),112px);border:0;border-radius:0;background:none;padding:6px;font-size:16px;line-height:1.45;resize:none}
+</style>
+<section class="page" hidden>
+<h1>2027년 월별 계획</h1>
+<p class="hint">2027 탭에 세 가지를 적으면 왼쪽 항목에 나타나요.<br>옆으로 밀면 12월까지 볼 수 있어요.<br>기타 1·2는 눌러서 이름을 바꿀 수 있어요.</p>
+<div class="scroll"><table id="months"></table></div>
+</section>
+
+<style>
+.sub{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}
+.sub button,.seg button{padding:8px 2px;font-size:.85rem}.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1}
+.sub button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.sum{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0 14px}
+.line{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}.line b{text-align:right;overflow-wrap:anywhere}
+.big{font-size:1.15rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 10px;margin-bottom:14px}
+.card h2{margin:8px 0 2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
+.row input{border:0;background:none;padding:4px;border-radius:6px}.row .amt{text-align:right;background:var(--bg);font-variant-numeric:tabular-nums}
+.row .memo{grid-column:1/-1;font-size:16px;color:var(--sub);padding-block:0}
+.row.hot input:not(.memo){color:#c0453f;font-weight:700}
+.total{margin-top:8px;font-weight:700}.note{margin:0 0 8px}
+.agerow{display:flex;align-items:center;gap:8px;margin:0 0 8px}.agerow input{width:80px;text-align:center}
+.bs,.bsfoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:0 -8px}
+.bs>div{display:flex;flex-direction:column}.bs .card{padding:2px 6px 8px;margin-bottom:6px}.bs>div:first-child .card{flex:1}
+.bs .row{grid-template-columns:minmax(0,1fr)}.bs .row input{min-width:0;width:100%}.bs .row .amt{grid-row:2}
+.bs .line,.bsfoot .line{flex-wrap:wrap;column-gap:4px}.bs .line b,.bsfoot .line b{margin-left:auto}
+.bs .line.total{margin-top:auto;padding-top:8px}.bs .card{display:flex;flex-direction:column}
+.bs>div:first-child .line.total{display:none}
+.equity{flex:1;justify-content:center;text-align:center;background:var(--soft)}.equity b{font-size:1.15rem;overflow-wrap:anywhere}.equity small{color:var(--sub)}
+.bsfoot .sum{margin:0 0 14px;padding:10px 8px;display:flex;flex-direction:column;justify-content:center}
+.links a{display:block;color:var(--accent);padding:6px 0}
+</style>
+<section class="page" hidden>
+<h1>자산 현황</h1>
+<div id="asset"></div>
+</section>
+<section class="page" hidden>
+<h1>현금 흐름 예산</h1>
+<div class="sub three" id="sub"></div>
+<div id="money"></div>
+</section>
+
+<style>
+.sub.three{grid-template-columns:repeat(3,1fr)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;padding:0 10px}
+summary{cursor:pointer;padding:10px 0;font-variant-numeric:tabular-nums}summary .line{display:inline-flex;width:calc(100% - 22px);vertical-align:top}summary .line span{white-space:nowrap}
+.over{color:#c0453f}.pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+.pair .amt,.tri .amt{text-align:right;min-width:0}.pair button{padding:4px 10px}
+details>button{margin-bottom:10px}
+.tri{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.tri input{padding:6px 4px;font-size:16px}.tri b{text-align:center}
+.info{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--sub);grid-column:1/-1;padding:0 4px}
+#book .row>span{padding:4px;overflow-wrap:anywhere}
+.year td,.year thead th{padding:6px;text-align:right;white-space:nowrap;font-size:.8rem;font-variant-numeric:tabular-nums}
+.year tr.sumrow td,.year tr.sumrow th{font-weight:700;background:var(--soft)}
+</style>
+<section class="page" hidden>
+<h1>가계부</h1>
+<div class="sub three" id="bsub"></div>
+<div id="book"></div>
+</section>
+
+<style>
+#cal{margin:0 -12px}.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.nav h1{margin:0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.dow{text-align:center;font-size:.75rem;color:var(--sub);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+.day,.blank{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;min-height:88px}
+.day{padding:2px;display:flex;flex-direction:column;align-items:stretch;gap:1px;background:var(--card);text-align:left;line-height:1.3}
+.day b{font-size:.75rem;font-weight:400}.day span{font-size:.65rem;background:var(--soft);border-radius:3px;padding:0 2px;white-space:nowrap;overflow:hidden}
+.sun{color:#c0453f}
+#sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+#sheet>div{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px;max-height:100%;overflow:auto}
+#sheet input{margin-bottom:8px}
+</style>
+<section class="page" hidden>
+<div id="cal">
+<div class="nav"><button id="prev" aria-label="이전 달">‹</button><h1 id="mtitle"></h1><button id="next" aria-label="다음 달">›</button></div>
+<div class="grid" id="grid"></div>
+<p class="hint calhint">날짜를 누르면 메모를 적거나 상세 페이지로 갈 수 있어요.</p>
+</div>
+<div class="block" style="margin-top:18px"><h2 id="goodt"></h2><textarea id="good" rows="4" aria-labelledby="goodt"></textarea></div>
+<div class="block"><h2 id="fixt"></h2><textarea id="fix" rows="4" aria-labelledby="fixt"></textarea></div>
+</section>
+<style>
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}.dhead h1{margin:0;font-size:1.2rem}.dhead button{padding:5px 12px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;border-top:5px solid var(--c,#b9e2d6)}
+.sec h2{font-size:.95rem;margin:0 0 6px}.sec input,.sec textarea{padding:5px 8px;border-radius:7px;font-size:16px}
+.hours{display:flex;flex-direction:column;gap:3px}.hour input{flex:1;width:auto;height:30px;padding-top:2px;padding-bottom:2px}
+.hour{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--sub)}.hour span{width:28px;flex:none}.hour input,.allday{min-width:0;color:var(--ink)}.allday{margin-bottom:5px}
+.hour .chk{flex:none;width:28px;height:30px;min-height:0;padding:0;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--on);font-weight:700}
+.hour .chk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.hour input.done{text-decoration:line-through;color:var(--sub)}
+.news{margin-bottom:6px}.news input{font-weight:700;margin-bottom:3px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot{position:relative;aspect-ratio:1;border:1px dashed var(--line);border-radius:10px;background:var(--gray);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--sub);cursor:pointer;text-align:center}
+.slot:focus-within{outline:2px solid var(--accent)}.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot img{width:100%;height:100%;object-fit:cover}.slot button{position:absolute;top:3px;right:3px;width:28px;height:28px;padding:0;border-radius:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.side{display:flex;flex-direction:column;min-width:0}.side .memo{flex:1;display:flex;flex-direction:column}.side .memo textarea{flex:1;resize:none}
+.duo h2{font-size:.82rem}.side .slot{aspect-ratio:3/4}.side .slot img{position:absolute;inset:0}
+.body-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}.body-row input{width:84px;text-align:right}
+.body-row .wc{margin-left:auto;display:flex;align-items:center;gap:4px}.wc button{width:38px;padding:4px 0}.wc button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+<section class="page" hidden>
+<div class="dhead nav"><button id="dprev" aria-label="전날">‹</button><h1 id="dtitle"></h1><button id="dnext" aria-label="다음 날">›</button></div>
+<p class="hint" style="margin:0 0 8px"><button id="dback">‹ 달력으로</button></p>
+<div id="dbody"></div>
+</section>
+</main>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;white-space:nowrap;font-size:.82rem;border:0;border-radius:0;background:none;padding:14px 0;color:var(--sub)}
+nav button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+</style>
+<style>
+#shot{position:fixed;inset:0;background:#000c;z-index:3;display:flex;flex-direction:column;gap:10px;padding:16px;overflow:auto}
+#shot img{max-width:100%;margin:auto 0;background:#fff}#shot p{color:#fff;margin:0;text-align:center}
+</style>
+<div id="shot" hidden><p>아이폰에서는 그림을 길게 눌러 '사진에 저장'을 할 수도 있어요.</p><img id="shotimg" alt="저장할 화면 그림"><button id="shotsave">JPG 저장</button><button id="shotclose">닫기</button></div>
+<style>
+.money-grid{margin:0 -12px}.money-grid .day,.money-grid .blank{min-height:0;height:60px;overflow:hidden}.money-grid .day.now{box-shadow:inset 0 0 0 2px var(--accent)}
+.money-grid em{font-style:normal;font-size:.68rem;text-align:right;margin-top:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#spend{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+#spend>div{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px;max-height:85%;overflow:auto}
+</style>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px}
+.top span{font:700 clamp(.8rem,3.9vw,1rem) 'Gowun Batang',serif;color:var(--ink)}.top small{font-size:.66rem;font-weight:400;color:var(--sub);white-space:nowrap}
+#jpg{border-radius:20px;padding:5px 16px;font-size:.85rem;background:var(--card);color:var(--accent);border:1.5px solid var(--accent)}
+</style>
+<script src="html2canvas.min.js"></script>
+<style>
+/* 옅은 회색 + 민트, 하늘색, 분홍 */
+.goal,.sum{background:var(--soft)}
+thead th,.dow{background:var(--sky)}tbody th{background:var(--mint)}
+.bs>div:first-child .card{background:var(--mint)}.bs>div:last-child .card:not(.equity){background:var(--pink)}.equity{background:var(--sky)}
+.bsfoot .sum:first-child{background:var(--soft)}.bsfoot .sum:last-child{background:var(--pink)}
+.row .amt{background:var(--gray)}.bs .row .amt{background:var(--card)}.day span{background:var(--soft)}
+.card[data-t="수입"]{border-top:6px solid #b9e2d6}.card[data-t="저축"]{border-top:6px solid #bfdcf3}.card[data-t="지출"]{border-top:6px solid #f4c6d1}
+.goal{background:var(--pink)}.day span:nth-of-type(even){background:var(--sky)}.day span:nth-of-type(3){background:var(--pink)}
+.card .line.total,.card .tri.total{background:var(--t,#d6eee7);border-radius:8px;padding:8px}
+.card[data-t="저축"]{--t:#dbecf9}.card[data-t="지출"]{--t:#fadde3}
+.year tr.sumrow th,.year tr.sumrow td{background:var(--t)}
+.year tr.g0{--t:#d6eee7}.year tr.g1{--t:#dbecf9}.year tr.g2{--t:#fadde3}
+.calhint{margin:6px 12px 0;font-size:.78rem;text-align:right}
+.rname{max-height:calc(clamp(56px,calc((100svh - 275px)/5),112px) - 12px);overflow:hidden}
+nav{box-shadow:0 -4px 14px #2e393812}
+</style>
+<style>
+#pick{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+#pick>div{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.choices button{padding:14px 4px}
+.choices button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#kclose{width:100%;margin-top:8px}
+#months tr.etc th{background:var(--pink)}
+#months th textarea.rname{display:block;width:100%;min-width:0;height:100%;min-height:44px;padding:2px;border:0;background:transparent;resize:none;font:inherit;color:inherit;text-align:inherit;overflow:auto}
+#months textarea.rname::placeholder{color:var(--ink);opacity:1}
+.day.pic{position:relative;padding:0;overflow:hidden}
+.day.pic>b{position:absolute;left:1px;top:1px;z-index:1;padding:0 3px;border-radius:4px;background:#ffffffd9;line-height:1.25}
+.pics{position:absolute;inset:0;display:flex}.pics>div{flex:1;min-width:0}.pics>.img{background-position:center;background-size:cover}
+.words{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 1px 1px;font-size:.65rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.words i{font-style:normal;max-width:100%;color:var(--ink)}
+.pics>.words.over{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;background:#ffffffd9;max-height:45%;justify-content:flex-start}
+#pick>div{max-height:90svh;overflow:auto}
+#kpics{display:flex;justify-content:center;gap:8px;margin-top:8px}#kpics .slot{width:96px;aspect-ratio:3/4}#kpics .slot img{position:absolute;inset:0}
+</style>
+<div id="pick" hidden><div role="dialog" aria-labelledby="ktitle"><h2 id="ktitle"></h2>
+<div class="choices"><button id="kmemo" aria-pressed="false">달력에 메모·이미지</button><button id="kdetail">상세 페이지로</button></div>
+<div id="kbox" hidden><textarea id="kta" rows="4" aria-label="달력 칸에 보일 메모" placeholder="한 줄에 하나씩, 4줄까지 달력에 보여요"></textarea><div id="kpics"></div></div>
+<button id="kclose">닫기</button></div></div>
+<nav id="tabs"><button>목표</button><button>2027</button><button>월별</button><button>자산</button><button>예산</button><button>가계부</button><button>달력</button></nav>
+<script>
+const $=id=>document.getElementById(id),KEY='plan2027:v1';
+let data={f:{},days:{}},month=0,pending=null;
+const warn=t=>{$('warn').textContent=t;$('warn').hidden=false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)data={f:s.f||{},days:s.days||{}}}catch{warn('저장된 내용을 읽지 못했어요. 다른 브라우저(사파리, 크롬)에서 열어주세요.')}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{warn('이 브라우저에는 저장되지 않아요. 사파리나 크롬에서 열어주세요.')}};
+
+const M=[...Array(12)].map((_,i)=>i+1),ROWS=[['a1','g1m'],['a2','g2m'],['a3','g3m'],['etc1','m'],['etc2','m2_']];
+$('months').innerHTML='<thead><tr><th>목표</th>'+M.map(i=>`<th scope="col">${i}월</th>`).join('')+'</tr></thead><tbody>'+
+  ROWS.map(([h,p])=>`<tr${h.startsWith('etc')?' class="etc"':''}><th scope="row">`+(h.startsWith('etc')?`<textarea class="rname" id="h-${h}" data-k="${h}name" placeholder="기타 ${h.slice(3)}" aria-label="기타 ${h.slice(3)} 항목 이름"></textarea>`:`<div class="rname" id="h-${h}"></div>`)+'</th>'+M.map(i=>`<td><textarea id="${p}${i}" data-k="${p}${i}"></textarea></td>`).join('')+'</tr>').join('')+'</tbody>';
+function heads(){
+  ROWS.forEach(([h,p],r)=>{
+    const etc=h.startsWith('etc'),name=etc?data.f[h+'name']||`기타 ${h.slice(3)}`:data.f[h]||`목표 ${r+1}`;
+    if(!etc)$('h-'+h).textContent=name;
+    M.forEach(i=>$(p+i).setAttribute('aria-label',`${i}월 ${name}`));
+  });
+}
+const fields=document.querySelectorAll('[data-k]');
+const fill=()=>fields.forEach(e=>e.value=data.f[e.dataset.k]||'');
+fields.forEach(e=>e.oninput=()=>{data.f[e.dataset.k]=e.value;save()});
+
+// 달력 칸 이미지(날짜당 두 장). 화면을 바로 그릴 수 있게 따로 들고 있음
+const pics={};
+async function loadPics(){
+  try{
+    const keys=(await store('readonly',o=>o.getAllKeys())).filter(k=>/:cal[01]$/.test(k));
+    for(const k in pics)delete pics[k];
+    for(const k of keys)pics[k]=await store('readonly',o=>o.get(k));
+    calendar();
+  }catch{}
+}
+function calendar(){
+  review();
+  $('mtitle').textContent=`2027년 ${month+1}월`;$('prev').disabled=month===0;$('next').disabled=month===11;
+  const cell=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e};
+  const g=$('grid');g.replaceChildren(...[...'일월화수목금토'].map((c,i)=>cell('div',i?'dow':'dow sun',c)));
+  const first=new Date(2027,month,1).getDay(),last=new Date(2027,month+1,0).getDate();
+  for(let i=0;i<first;i++)g.append(cell('div','blank'));
+  for(let n=1;n<=last;n++){
+    const key=`2027-${String(month+1).padStart(2,'0')}-${String(n).padStart(2,'0')}`,b=cell('button','day'),wd=(first+n-1)%7;
+    b.append(cell('b',wd?'':'sun',n));
+    const memo=String(data.f['c'+key]||'').split('\n').filter(x=>x.trim()).slice(0,4),imgs=[0,1].map(i=>pics[key+':cal'+i]).filter(Boolean);
+    if(!imgs.length)for(const t of memo)b.append(cell('span','',t));
+    else{
+      // 한 장이면 칸 전체, 두 장이면 좌우로 반씩. 한 장 + 메모면 왼쪽 메모, 오른쪽 이미지
+      b.classList.add('pic');const box=cell('div','pics');b.append(box);
+      const words=()=>{const w=cell('div','words');for(const t of memo)w.append(cell('i','',t));return w};
+      if(memo.length&&imgs.length===1)box.append(words());
+      for(const src of imgs){const d=cell('div','img');d.style.backgroundImage=`url("${src}")`;box.append(d)}
+      if(memo.length&&imgs.length===2){const w=words();w.classList.add('over');box.append(w)}
+      b.setAttribute('aria-label',`${month+1}월 ${n}일, 이미지 ${imgs.length}장 ${memo.join(', ')}`);
+    }
+    b.onclick=()=>openPick(key,`${month+1}월 ${n}일`);
+    g.append(b);
+  }
+  for(let i=first+last;i%7;i++)g.append(cell('div','blank'));
+}
+for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']])$(id).oninput=()=>{data.f[id+(month+1)]=$(id).value;save()};
+function review(){
+  for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']]){$(id+'t').textContent=`${month+1}월 ${name}`;$(id).value=data.f[id+(month+1)]||''}
+}
+$('prev').onclick=()=>{month--;calendar()};$('next').onclick=()=>{month++;calendar()};
+
+const SUBS=['월 예산','나이대별','목돈·할 일'];
+let onAsset=true;
+let sub=0,now=0,age=0,totals=[];
+const num=k=>Number(data.f[k]||0),won=n=>n.toLocaleString('ko-KR')+'원';
+const add=(tag,cls,parent,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent.append(e);return e};
+function text(parent,key,ph,cls,def){
+  const i=add('input',cls,parent);i.value=data.f[key]??def??'';i.placeholder=ph;i.setAttribute('aria-label',ph);
+  i.oninput=()=>{data.f[key]=i.value;save()};return i;
+}
+function amount(parent,key,label){
+  const i=add('input','amt',parent);i.inputMode='numeric';i.placeholder='0';i.setAttribute('aria-label',label+' 금액');
+  i.value=data.f[key]?num(key).toLocaleString('ko-KR'):'';
+  i.oninput=()=>{const d=i.value.replace(/\D/g,'').slice(0,13);i.value=d?Number(d).toLocaleString('ko-KR'):'';data.f[key]=d;save();totals.forEach(f=>f())};
+}
+function line(parent,label,calc,cls){
+  const d=add('div','line '+(cls||''),parent);add('span','',d,label);const b=add('b','',d);
+  totals.push(()=>b.textContent=calc());
+}
+const sumOf=(p,list)=>list.reduce((t,_,i)=>t+num(p+i),0);
+function card(parent,title,p,names,totalName,hot){
+  const c=add('div','card',parent);c.dataset.t=title;add('h2','',c,title);
+  names.forEach((n,i)=>{
+    const r=add('div','row'+(n===hot?' hot':''),c);
+    text(r,p+i+'n','항목 이름','',n);amount(r,p+i,n);text(r,p+i+'m','메모','memo');
+    if(n===hot){const h=add('div','memo',r);totals.push(()=>h.textContent='하루 '+won(Math.round(num(p+i)/30)))}
+  });
+  line(c,totalName,()=>won(sumOf(p,names)),'total');
+}
+function seg(parent,labels,cur,pick){
+  const d=add('div','seg',parent);
+  labels.forEach((l,i)=>{const b=add('button','',d,l);b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{pick(i);money()}});
+}
+const ASSET=['부동산1','부동산2','부동산3','부동산4','부동산5','주식','펀드','예금','적금','기타 자산'];
+const DEBT=['부동산1 대출','부동산2 대출','부동산3 대출','부동산4 대출','부동산5 대출','그 외 대출1','그 외 대출2'];
+const net=t=>sumOf(t+'a',ASSET)-sumOf(t+'d',DEBT);
+const COMMON=['재산세','자동차 관련','관리비','TV인터넷OTT','도시가스비','경조사비','식비/생필품비','보험','남편 용돈','아내 용돈'];
+function budget(box,p,income,saving,cost){
+  const s=add('div','sum',box),i=()=>sumOf(p+'i',income),v=()=>sumOf(p+'s',saving),c=()=>sumOf(p+'c',cost);
+  line(s,'수입',()=>won(i()));line(s,'저축',()=>won(v()));line(s,'지출',()=>won(c()));
+  line(s,'남는 돈 (수입-저축-지출)',()=>won(i()-v()-c()),'total big');
+  line(s,'1년 저축액',()=>won(v()*12));
+  card(box,'수입',p+'i',income,'수입 합계');card(box,'저축',p+'s',saving,'저축 합계');card(box,'지출',p+'c',cost,'지출 합계','식비/생필품비');
+}
+const INC=['남편월급','수입2','수입3','수입4','수입5'],SAV=['주식','펀드','예금','적금','연금'],EXP=['대출 이자',...COMMON,'자녀 관련','기부'];
+const GROUPS=[['수입','bi',INC],['저축','bs',SAV],['지출','bc',EXP]],FOOD='bc'+EXP.indexOf('식비/생필품비');
+const MON=[[2026,12],...[...Array(12)].map((_,i)=>[2027,i+1])];
+const today=new Date();
+let bsub=0,bm=Math.max(0,MON.findIndex(([y,m])=>y===today.getFullYear()&&m===today.getMonth()+1));
+const nameOf=(k,def)=>data.f[k+'n']||def,cm=n=>n.toLocaleString('ko-KR'),signed=n=>(n>0?'+':'')+cm(n);
+const pad=n=>String(n).padStart(2,'0'),lastDay=m=>new Date(MON[m][0],MON[m][1],0).getDate();
+const dayKey=(m,d)=>`d${MON[m][0]}-${pad(MON[m][1])}-${pad(d)}`;
+const dayItems=k=>Array.isArray(data.f[k])?data.f[k]:[];
+const daySum=k=>dayItems(k).reduce((t,x)=>t+Number(x.a||0),0);
+const foodSum=m=>{let t=0;for(let d=1;d<=lastDay(m);d++)t+=daySum(dayKey(m,d));return t};
+const actual=(m,k)=>k===FOOD?foodSum(m):num('x'+m+':'+k);
+const entered=(m,k)=>k===FOOD?foodSum(m)>0:!!data.f['x'+m+':'+k];
+const groupSum=(m,p,list)=>list.reduce((t,_,i)=>t+actual(m,p+i),0);
+
+// 하루 변동비 입력칸. 저장 키가 날짜(dYYYY-MM-DD)라서 다른 화면에서도 그대로 쓸 수 있음
+function spendEditor(body,k,changed,min=1){
+  body.replaceChildren();
+  const items=dayItems(k).map(x=>({...x}));while(items.length<min)items.push({t:'',a:''});
+  const put=()=>{data.f[k]=items;save();changed()};
+  items.forEach((it,i)=>{
+    const r=add('div','pair',body),t=add('input','',r),a=add('input','amt',r),x=add('button','',r,'✕');
+    t.value=it.t;t.placeholder='내용';t.setAttribute('aria-label','내용');
+    a.value=it.a?cm(Number(it.a)):'';a.placeholder='금액';a.inputMode='numeric';a.setAttribute('aria-label','금액');x.setAttribute('aria-label','줄 지우기');
+    t.oninput=()=>{it.t=t.value;put()};
+    a.oninput=()=>{it.a=a.value.replace(/\D/g,'').slice(0,13);a.value=it.a?cm(Number(it.a)):'';put()};
+    x.onclick=()=>{items.splice(i,1);put();spendEditor(body,k,changed,min)};
+  });
+  add('button','',body,'+ 줄 추가').onclick=()=>{data.f[k]=[...items,{t:'',a:''}];save();spendEditor(body,k,changed,min)};
+}
+function daily(box){
+  const [y,m]=MON[bm],last=lastDay(bm),limit=Math.round(num(FOOD)/last),s=add('div','sum',box);
+  line(s,'이번 달 식비/생필품 예산',()=>won(num(FOOD)));line(s,'지금까지 쓴 돈',()=>won(foodSum(bm)));
+  line(s,'남은 예산',()=>won(num(FOOD)-foodSum(bm)),'total big');line(s,'하루 예산',()=>won(limit));
+  const g=add('div','grid money-grid',box),first=new Date(y,m-1,1).getDay();
+  [...'일월화수목금토'].forEach((c,i)=>add('div',i?'dow':'dow sun',g,c));
+  for(let i=0;i<first;i++)add('div','blank',g);
+  for(let d=1;d<=last;d++){
+    const k=dayKey(bm,d),wd=(first+d-1)%7,isToday=today.getFullYear()===y&&today.getMonth()+1===m&&today.getDate()===d;
+    const b=add('button','day'+(isToday?' now':''),g);add('b',wd?'':'sun',b,d);
+    const v=add('em','',b);
+    totals.push(()=>{const t=daySum(k);v.textContent=t?cm(t):'';v.className=t>limit?'over':'';b.setAttribute('aria-label',`${m}월 ${d}일 ${t?won(t):'지출 없음'}`)});
+    b.onclick=()=>{from=5;openDay(`${y}-${pad(m)}-${pad(d)}`);$('spendsec').scrollIntoView()};
+  }
+  for(let i=first+last;i%7;i++)add('div','blank',g);
+  add('p','hint',box,'날짜를 누르면 그날의 상세 페이지에서 적어요. 하루 예산을 넘으면 빨간색이에요.').style.margin='8px 0';
+}
+function settle(box){
+  const s=add('div','sum',box);
+  GROUPS.forEach(([g,p,list])=>line(s,'실제 '+g,()=>won(groupSum(bm,p,list))));
+  line(s,'남는 돈 (수입-저축-지출)',()=>won(groupSum(bm,'bi',INC)-groupSum(bm,'bs',SAV)-groupSum(bm,'bc',EXP)),'total big');
+  GROUPS.forEach(([g,p,list])=>{
+    const c=add('div','card',box);c.dataset.t=g;add('h2','',c,g);
+    list.forEach((def,i)=>{
+      const k=p+i,r=add('div','row',c);add('span','',r,nameOf(k,def));
+      if(k===FOOD){const a=add('input','amt',r);a.readOnly=true;a.value=cm(foodSum(bm));a.setAttribute('aria-label','식비 실제 (일 변동비 지출 합계)')}
+      else amount(r,'x'+bm+':'+k,def);
+      const info=add('div','info',r);add('span','',info,'예산 '+cm(num(k)));const df=add('span','',info);
+      totals.push(()=>{const d=actual(bm,k)-num(k);df.textContent='차이 '+signed(d);df.className=p==='bc'&&d>0?'over':''});
+    });
+    line(c,g+' 합계',()=>won(groupSum(bm,p,list)),'total');
+  });
+  const c=add('div','card',box);add('h2','',c,'카드별 사용액');
+  for(let i=0;i<6;i++){const r=add('div','row',c);text(r,'card'+i,'카드 이름','',`XX카드 ${i+1}`);amount(r,'x'+bm+':card'+i,'카드 '+(i+1))}
+  line(c,'카드 합계',()=>won([0,1,2,3,4,5].reduce((t,i)=>t+num('x'+bm+':card'+i),0)),'total');
+  const m=MON[bm][0]===2026?0:MON[bm][1];
+  [['good','잘한 점'],['fix','개선할 점']].forEach(([id,n])=>{
+    const b=add('div','block',box);add('h2','',b,`${MON[bm][1]}월 ${n}`);
+    const a=add('textarea','',b);a.rows=3;a.setAttribute('aria-label',n);a.value=data.f[id+m]||'';a.oninput=()=>{data.f[id+m]=a.value;save()};
+  });
+}
+function yearly(box){
+  const g=add('div','block',box);add('h2','',g,'올해 목표');
+  const t=add('textarea','',g);t.rows=4;t.setAttribute('aria-label','올해 목표');t.value=data.f.short||'';t.oninput=()=>{data.f.short=t.value;$('short').value=t.value;save()};
+  const s=add('div','sum',box);
+  line(s,'2026.12 내 돈',()=>won(net('n')));line(s,'2027.12 내 돈',()=>won(net('e')));
+  line(s,'1년 증감',()=>signed(net('e')-net('n'))+'원','total big');
+  // 자산 탭과 같은 대차대조표 모양. 항목 이름은 자산 탭에서 적은 것을 따라감
+  [['n','2026.12'],['e','2027.12']].forEach(([x,when])=>{
+    add('h2','',box,when+' 대차대조표');
+    const bs=add('div','bs',box),left=add('div','',bs),right=add('div','',bs);
+    [[left,'자산','a',ASSET],[right,'부채','d',DEBT]].forEach(([side,title,p,list])=>{
+      const c=add('div','card',side);add('h2','',c,title);
+      list.forEach((def,i)=>{const name=data.f['n'+p+i+'n']||def,r=add('div','row',c);add('span','',r,name);amount(r,x+p+i,`${name} ${when}`)});
+      line(c,title+' 합계',()=>won(sumOf(x+p,list)),'total');
+    });
+    const eq=add('div','card equity',right);add('h2','',eq,'자본 (내 돈)');
+    const ev=add('b','',eq);add('small','',eq,'자산 - 부채');totals.push(()=>ev.textContent=won(net(x)));
+    const foot=add('div','bsfoot',box);
+    line(add('div','sum',foot),'자산 총계',()=>won(sumOf(x+'a',ASSET)),'total');
+    line(add('div','sum',foot),'부채+자본 총계',()=>won(sumOf(x+'d',DEBT)+net(x)),'total');
+  });
+  add('h2','',box,'월 예산과 실제 현금흐름');add('p','hint',box,'월 결산과 일 변동비 지출에 적은 값이 자동으로 모여요. 옆으로 밀어 보세요.').style.margin='0 0 8px';
+  const tb=add('table','year',add('div','scroll',box)),hr=add('tr','',add('thead','',tb));
+  ['항목','예산',...MON.map(x=>(x[0]===2026?'26.':'')+x[1]+'월'),'합계','월 평균','차이'].forEach(x=>add('th','',hr,x));
+  const body=add('tbody','',tb);
+  const row=(name,budgetV,vals,has,cls)=>{
+    const tr=add('tr',cls,body);add('th','',tr,name);add('td','',tr,cm(budgetV));
+    vals.forEach((v,m)=>add('td','',tr,has[m]?cm(v):'-'));
+    const total=vals.reduce((a,b)=>a+b,0),n=has.filter(Boolean).length,avg=n?Math.round(total/n):0;
+    add('td','',tr,cm(total));add('td','',tr,n?cm(avg):'-');add('td','',tr,n?cm(budgetV-avg):'-');
+  };
+  GROUPS.forEach(([gn,p,list],gi)=>{
+    list.forEach((def,i)=>row(nameOf(p+i,def),num(p+i),MON.map((_,m)=>actual(m,p+i)),MON.map((_,m)=>entered(m,p+i))));
+    row(gn+' 합계',sumOf(p,list),MON.map((_,m)=>groupSum(m,p,list)),MON.map((_,m)=>list.some((_,i)=>entered(m,p+i))),'sumrow g'+gi);
+  });
+  add('p','hint',box,'차이 = 예산 - 월 평균 (입력한 달 기준)').style.margin='8px 0';
+}
+function book(){
+  totals=[];
+  $('bsub').replaceChildren(...['일 변동비 지출','월 결산','연 결산'].map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===bsub);b.onclick=()=>{bsub=i;book();scrollTo(0,0)};return b}));
+  const box=$('book');box.replaceChildren();
+  if(bsub<2){
+    const nav=add('div','nav',box),p=add('button','',nav,'‹');add('h2','',nav,`${MON[bm][0]}년 ${MON[bm][1]}월`);const n=add('button','',nav,'›');
+    p.setAttribute('aria-label','이전 달');n.setAttribute('aria-label','다음 달');p.disabled=bm===0;n.disabled=bm===MON.length-1;
+    p.onclick=()=>{bm--;book()};n.onclick=()=>{bm++;book()};
+  }
+  [daily,settle,yearly][bsub](box);totals.forEach(f=>f());
+}
+function money(){
+  totals=[];
+  $('sub').replaceChildren(...SUBS.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===sub);b.onclick=()=>{sub=i;money();scrollTo(0,0)};return b}));
+  $('asset').replaceChildren();$('money').replaceChildren();
+  const box=$(onAsset?'asset':'money'),view=onAsset?0:sub+1;
+  if(view===0){
+    const s=add('div','sum',box);
+    line(s,'현재 내 돈',()=>won(net('n')));line(s,'은퇴 목표 내 돈',()=>won(net('g')));
+    line(s,'순자산 차이 (목표-현재)',()=>won(net('g')-net('n')),'total big');
+    seg(box,['현재','은퇴 목표'],now,i=>now=i);
+    const t=now?'g':'n';
+    text(box,t+'when',now?'은퇴 목표 연도 (예: 20nn년)':'기준 시점 (예: 2026.12)','note');
+    text(box,t+'fam','가족 나이 (예: 남편 nn살, 아내 nn살)','note');
+    const bs=add('div','bs',box),left=add('div','',bs),right=add('div','',bs);
+    card(left,'자산',t+'a',ASSET,'자산 합계');card(right,'부채',t+'d',DEBT,'부채 합계');
+    const eq=add('div','card equity',right);add('h2','',eq,'자본 (내 돈)');
+    const ev=add('b','',eq);add('small','',eq,'자산 - 부채');totals.push(()=>ev.textContent=won(net(t)));
+    const foot=add('div','bsfoot',box);
+    line(add('div','sum',foot),'자산 총계',()=>won(sumOf(t+'a',ASSET)),'total');
+    line(add('div','sum',foot),'부채+자본 총계',()=>won(sumOf(t+'d',DEBT)+net(t)),'total');
+  }else if(view===1){
+    budget(box,'b',INC,SAV,EXP);
+  }else if(view===2){
+    seg(box,['','55','65'].map((d,i)=>(data.f['age'+i]||d||'nn')+'세 이후'),age,i=>age=i);
+    const ar=add('div','agerow',box);add('span','',ar,'시작 나이');const a=text(ar,'age'+age,'나이','',['','55','65'][age]);a.inputMode='numeric';a.maxLength=3;add('span','',ar,'세 이후');
+    a.oninput=()=>{a.value=a.value.replace(/\D/g,'');data.f['age'+age]=a.value;save();box.querySelectorAll('.seg button')[age].textContent=(a.value||['nn','55','65'][age])+'세 이후'};
+    text(box,'note'+age,'메모','note',['','자녀 대학 졸업, 1차 은퇴 나이','자녀 결혼, 2차 은퇴 나이'][age]);
+    budget(box,'r'+age,age===2?['월세','연금1','연금2','배당','근로']:['수입1','수입2','수입3','수입4','수입5'],
+      ['주식','펀드','예금','적금','기타 저축'],['대출 원리금',...COMMON,'자녀 교육비','자녀 용돈']);
+  }else{
+    [['30대',['내 집 마련','출산/육아비']],['40대',['이사','자녀 교육비']],['50대',['자녀 결혼자금','노후 준비']]].forEach(([d,items],i)=>{
+      card(box,d+' 필요 금액','t'+i,items,'필요금액 합계');
+      const c=box.lastChild,a=add('textarea','',c);a.rows=3;a.placeholder=d+' 할 일';a.setAttribute('aria-label',d+' 할 일');
+      a.value=data.f['todo'+i]||'';a.oninput=()=>{data.f['todo'+i]=a.value;save()};
+    });
+    const l=add('div','card links',box);add('h2','',l,'연금 계산해 보기');
+    [['주택연금 계산','https://www.hf.go.kr/ko/sub03/sub03_02_02.do'],['국민연금 계산','https://csa.nps.or.kr/finance/pensionCal.do'],['개인연금 계산','https://www.nhlife.co.kr/ho/hn/HOHN0103P01.nhl#nhlife']]
+      .forEach(([n,u])=>{const a=add('a','',l,n+' ↗');a.href=u;a.target='_blank';a.rel='noopener'});
+  }
+  totals.forEach(f=>f());
+}
+let shotFile=null;
+function wrap(c,str,w){
+  const out=[];
+  for(const para of String(str).split('\n')){
+    let l='';for(const ch of para){if(l&&c.measureText(l+ch).width>w){out.push(l);l=ch}else l+=ch}
+    out.push(l);
+  }
+  return out;
+}
+async function monthlyShot(){
+  await document.fonts?.ready;
+  const cv=document.createElement('canvas'),c=cv.getContext('2d'),first=180,col=200,pad=10,lh=26,font="18px 'Gowun Dodum',sans-serif";
+  c.font=font;
+  const rows=ROWS.map(([h,p])=>{
+    const cells=[$('h-'+h).value||$('h-'+h).placeholder||$('h-'+h).textContent,...M.map(i=>data.f[p+i]||'')].map((t,i)=>wrap(c,t,(i?col:first)-pad*2));
+    return{cells,h:Math.max(160,...cells.map(x=>x.length*lh+pad*2))};
+  });
+  cv.width=40+first+col*12;cv.height=130+rows.reduce((t,r)=>t+r.h,0);
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.textBaseline='top';c.fillStyle='#2e3938';c.font="bold 32px 'Gowun Batang',serif";c.fillText('2027년 월별 계획',20,22);
+  c.strokeStyle='#d5dddc';
+  const cell=(x,y,w,h,lines,bg,mid)=>{
+    c.fillStyle=bg;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.fillStyle='#2e3938';c.font=font;
+    c.textAlign=mid?'center':'left';lines.forEach((l,i)=>c.fillText(l,mid?x+w/2:x+pad,y+pad+4+i*lh));c.textAlign='left';
+  };
+  let y=70;
+  ['목표',...M.map(i=>i+'월')].forEach((t,i)=>cell(i?20+first+(i-1)*col:20,y,i?col:first,40,[t],'#e8f3fb',true));
+  y+=40;
+  rows.forEach((r,n)=>{r.cells.forEach((l,i)=>cell(i?20+first+(i-1)*col:20,y,i?col:first,r.h,l,i?'#fff':ROWS[n][0].startsWith('etc')?'#fcecf0':'#eef7f4'));y+=r.h});
+  showShot(cv,'2027-monthly-plan');
+}
+function showShot(cv,name){
+  const url=cv.toDataURL('image/jpeg',.92);
+  const bin=atob(url.split(',')[1]),buf=Uint8Array.from(bin,x=>x.charCodeAt(0));
+  shotFile=new File([buf],name+'.jpg',{type:'image/jpeg'});
+  $('shotimg').src=url;$('shot').hidden=false;
+}
+const NAMES=['goals','2027','monthly','assets','budget','ledger','calendar','day'];
+// 화면을 그대로 그리되, 입력칸은 글자로 바꿔서 잘리지 않게 함
+async function pageShot(n){
+  if(!window.html2canvas){alertMsg('그림 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
+  await document.fonts?.ready;
+  const page=pages[n],fields=[...page.querySelectorAll('input,textarea')];
+  const looks=fields.map(e=>{const c=getComputedStyle(e);return{w:e.offsetWidth,h:e.offsetHeight,css:['font','color','background-color','padding','border','border-radius','text-align','grid-column','line-height','text-decoration-line'].map(p=>p+':'+c.getPropertyValue(p)).join(';')}});
+  const wide=Math.max(0,...[...page.querySelectorAll('table')].map(t=>t.scrollWidth));
+  const width=Math.ceil(Math.max(document.querySelector('main').offsetWidth,wide+32));
+  const height=page.scrollHeight+200;
+  const cv=await html2canvas(document.querySelector('main'),{
+    scale:Math.min(2,Math.sqrt(14e6/(width*height))),windowWidth:Math.max(width,innerWidth),scrollX:0,scrollY:0,
+    backgroundColor:getComputedStyle(document.body).backgroundColor,
+    onclone:doc=>{
+      const main=doc.querySelector('main'),p=doc.querySelectorAll('.page')[n];
+      main.style.cssText=`width:${width}px;max-width:none;padding:16px;margin:0`;
+      p.querySelectorAll('input,textarea').forEach((e,i)=>{
+        if(e.type==='file'){e.remove();return}
+        const d=doc.createElement('div');d.textContent=e.value;
+        d.style.cssText=looks[i].css+`;box-sizing:border-box;width:${looks[i].w}px;min-height:${looks[i].h}px;white-space:pre-wrap;overflow-wrap:anywhere`;
+        e.replaceWith(d);
+      });
+      const tab=p.querySelector('.sub [aria-pressed="true"]'),h=p.querySelector('h1');
+      if(tab&&h)h.textContent+=' · '+tab.textContent;
+      main.querySelector('.top').style.display='none';
+      p.querySelectorAll('.sub,.backup,.hint,.pair button,.nav button').forEach(e=>e.style.display='none');
+      p.querySelectorAll('.slot button,#dbody .sec>div>button:not(.chk)').forEach(e=>e.style.display='none');
+      // 그림 도구가 object-fit을 몰라서 사진이 찌그러지지 않게 배경으로 바꿈
+      p.querySelectorAll('.slot img').forEach(im=>{const d=doc.createElement('div');d.style.cssText=`width:100%;height:100%;background:url("${im.src}") center/cover`;im.replaceWith(d)});
+      p.querySelectorAll('.scroll').forEach(e=>e.style.cssText='overflow:visible;max-height:none;margin:0');
+      p.querySelectorAll('th').forEach(e=>e.style.position='static');
+      p.querySelectorAll('#cal,.money-grid').forEach(e=>e.style.margin='0');
+    }
+  });
+  showShot(cv,'2027-'+NAMES[n]);
+}
+function alertMsg(t){warn(t);scrollTo(0,0)}
+$('jpg').onclick=async()=>{
+  const n=[...pages].findIndex(p=>!p.hidden);$('jpg').disabled=true;$('jpg').textContent='만드는 중…';
+  try{await(n===2?monthlyShot():pageShot(n))}catch{alertMsg('그림을 만들지 못했어요. 새로고침한 뒤 다시 눌러주세요.')}
+  $('jpg').disabled=false;$('jpg').textContent='↓ 저장';
+};
+$('shotclose').onclick=()=>$('shot').hidden=true;
+$('shotsave').onclick=async()=>{
+  try{if(navigator.canShare?.({files:[shotFile]})){await navigator.share({files:[shotFile]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(shotFile);a.download=shotFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+// 사진은 용량이 커서 IndexedDB에 보관
+let dbp=null,day=null,from=6;
+const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('plan2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+async function store(mode,fn){
+  const d=await idb();
+  return new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)});
+}
+async function small(file,max=1000){
+  const url=URL.createObjectURL(file);
+  try{const i=new Image();i.src=url;await i.decode();
+    const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.75);
+  }finally{URL.revokeObjectURL(url)}
+}
+function slot(parent,key,label,after,max){
+  const box=add('label','slot',parent);
+  const show=src=>{
+    box.replaceChildren();
+    if(src){const im=add('img','',box);im.src=src;im.alt=label;const x=add('button','',box,'✕');x.setAttribute('aria-label',label+' 사진 지우기');
+      x.onclick=async e=>{e.preventDefault();await store('readwrite',o=>o.delete(key));show();after?.()};return}
+    add('span','',box,'+ '+label);
+    const f=add('input','',box);f.type='file';f.accept='image/*';f.setAttribute('aria-label',label+' 사진 넣기');
+    f.onchange=async()=>{
+      if(!f.files[0])return;
+      try{const src2=await small(f.files[0],max);await store('readwrite',o=>o.put(src2,key));show(src2);after?.(src2)}
+      catch{alertMsg('사진을 저장하지 못했어요. JPG나 PNG 사진을 고르고, 사파리나 크롬에서 열었는지 확인해 주세요.')}
+    };
+  };
+  show();store('readonly',o=>o.get(key)).then(v=>v&&show(v)).catch(()=>{});
+}
+function section(box,title,color){const s=add('div','sec',box);s.style.setProperty('--c',color);add('h2','',s,title);return s}
+function field(tag,parent,value,ph,cls,put){
+  const e=add(tag,cls,parent);e.value=value||'';e.placeholder=ph;e.setAttribute('aria-label',ph);e.oninput=()=>{put(e.value);save()};return e;
+}
+function openDay(k){
+  day=k;const [y,m,d]=k.split('-').map(Number),mi=MON.findIndex(x=>x[0]===y&&x[1]===m);
+  $('dtitle').textContent=`${m}월 ${d}일 (${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`;
+  $('dprev').disabled=k==='2026-12-01';$('dback').textContent=from===5?'‹ 가계부로':'‹ 달력으로';$('dnext').disabled=k==='2027-12-31';
+  totals=[];$('money').replaceChildren();$('book').replaceChildren();$('asset').replaceChildren();
+  const box=$('dbody');box.replaceChildren();
+  // 예전에 임시창에 적은 일정은 '종일' 칸으로 옮김
+  if(data.days[k]){const v=data.f['s'+k]||{};v.all=[v.all,...data.days[k]].filter(Boolean).join(', ');data.f['s'+k]=v;delete data.days[k];save()}
+
+  const duo=add('div','duo',box),s1=section(duo,'시간대별 일정','#bfdcf3'),sc=data.f['s'+k]||{};
+  const put=h=>val=>{sc[h]=val;data.f['s'+k]=sc};
+  const done=data.f['done'+k]||{};
+  const check=(r,input,h,label)=>{
+    const b=add('button','chk',r);b.type='button';b.setAttribute('aria-label',label+' 완료');
+    const show=()=>{const on=!!done[h];b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on);input.classList.toggle('done',on)};
+    b.onclick=()=>{done[h]=!done[h];data.f['done'+k]=done;save();show()};show();
+  };
+  const top=add('div','hour allday',s1);
+  check(top,field('input',top,sc.all,'종일 일정','',put('all')),'all','종일 일정');
+  const hs=add('div','hours',s1);
+  for(let h=0;h<=24;h++){const r=add('div','hour',hs);add('span','',r,h+'시');const i=field('input',r,sc[h],'','',put(h));i.setAttribute('aria-label',h+'시 일정');check(r,i,h,h+'시')}
+
+  const side=add('div','side',duo);
+  const s3=section(side,'감사일기 · 독서기록 · 메모','#f4c6d1');
+  field('textarea',s3,data.f['memo'+k],'자유롭게 적어보세요','',v=>data.f['memo'+k]=v).rows=7;
+  s3.classList.add('memo');
+  const s4=section(side,'오늘 입은 옷','#bfdcf3');slot(s4,k+':outfit1','옷 사진');
+
+  const s2=section(box,'경제 기사 3개','#b9e2d6'),news=data.f['e'+k]||[{},{},{}];
+  news.forEach((n,i)=>{const r=add('div','news',s2);
+    field('input',r,n.t,`${i+1}. 기사 제목`,'',v=>{n.t=v;data.f['e'+k]=news});
+    field('textarea',r,n.s,'내용 요약','',v=>{n.s=v;data.f['e'+k]=news}).rows=2});
+
+  const s5=section(box,'변동비 (식비/생필품)','#f4c6d1');s5.id='spendsec';const limit=Math.round(num(FOOD)/new Date(y,m,0).getDate());
+  add('div','line',s5,`하루 예산 ${won(limit)}`);const sum=add('p','',s5);sum.style.margin='0 0 6px';sum.style.fontWeight='700';
+  const update=()=>{const t=daySum('d'+k);sum.textContent=`사용 ${won(t)} · ${t>limit?'초과 '+won(t-limit):'남음 '+won(limit-t)}`;sum.className=t>limit?'over':''};
+  spendEditor(add('div','',s5),'d'+k,update,5);update();
+  if(!num(FOOD))add('p','hint',s5,"'예산 > 월 예산'의 식비/생필품비를 적으면 하루 예산이 나와요.").style.margin='4px 0 0';
+
+  const s6=section(box,'건강기록','#b9e2d6'),r=add('div','body-row',s6);add('span','',r,'몸무게');
+  const w=field('input',r,data.f['w'+k],'0.0','',v=>data.f['w'+k]=v);w.inputMode='decimal';w.setAttribute('aria-label','몸무게 kg');add('span','',r,'kg');
+  const wc=add('div','wc',r);add('span','',wc,'화장실');
+  ['O','X'].forEach(v=>{const b=add('button','',wc,v);b.setAttribute('aria-pressed',data.f['wc'+k]===v);
+    b.onclick=()=>{data.f['wc'+k]=data.f['wc'+k]===v?'':v;save();wc.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===data.f['wc'+k]))}});
+  const meals=add('div','shots',s6);['아침','점심','저녁'].forEach((n,i)=>slot(meals,k+':meal'+i,n));
+  go(7);
+}
+function moveDay(n){const [y,m,d]=day.split('-').map(Number),t=new Date(y,m-1,d+n);if(t.getFullYear()===2027)month=t.getMonth();openDay(`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`)}
+$('dprev').onclick=()=>moveDay(-1);$('dnext').onclick=()=>moveDay(1);$('dback').onclick=()=>{const [y,m]=day.split('-').map(Number);if(from===5)bm=MON.findIndex(x=>x[0]===y&&x[1]===m);else if(y===2027)month=m-1;go(from)};
+let picked=null;
+function openPick(k,title){
+  picked=k;$('ktitle').textContent=title;$('kta').value=data.f['c'+k]||'';
+  const row=$('kpics');row.replaceChildren();
+  [0,1].forEach(i=>slot(row,k+':cal'+i,'이미지 '+(i+1),src=>{const key=k+':cal'+i;if(src)pics[key]=src;else delete pics[key];calendar()},500));
+  $('kbox').hidden=true;$('kmemo').setAttribute('aria-pressed','false');$('pick').hidden=false;
+}
+$('kmemo').onclick=()=>{$('kbox').hidden=false;$('kmemo').setAttribute('aria-pressed','true')};
+$('kta').oninput=()=>{data.f['c'+picked]=$('kta').value;save();calendar()};
+$('kdetail').onclick=()=>{$('pick').hidden=true;from=6;openDay(picked)};
+$('kclose').onclick=()=>$('pick').hidden=true;
+$('pick').onclick=e=>{if(e.target===$('pick'))$('pick').hidden=true};
+const pages=document.querySelectorAll('.page'),tabs=[...$('tabs').children];
+function go(n){
+  pages.forEach((p,i)=>p.hidden=i!==n);
+  tabs.forEach((t,i)=>i===(n===7?from:n)?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+  $('goal').textContent=data.f.short||'첫 페이지의 단기 목표(1년)를 적으면 여기에 나타나요.';
+  if(n===2)heads();if(n===3||n===4){onAsset=n===3;money()}if(n===5)book();if(n===6)calendar();scrollTo(0,0);
+}
+tabs.forEach((t,i)=>t.onclick=()=>go(i));
+
+$('export').onclick=async()=>{
+  const photos={};
+  try{const keys=await store('readonly',o=>o.getAllKeys());for(const k of keys)photos[k]=await store('readonly',o=>o.get(k))}catch{}
+  const file=new File([JSON.stringify({...data,photos})],'2027-diary-backup.json',{type:'application/json'});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const s=JSON.parse(await f.text());if(!s.f||!s.days)throw 0;pending={f:s.f,days:s.days,photos:s.photos||{}};
+    $('msg').textContent='불러오면 지금 적힌 내용은 백업 내용으로 바뀌어요.';$('apply').hidden=false}
+  catch{$('msg').textContent='이 다이어리의 백업 파일이 아니에요.';$('apply').hidden=true}
+};
+$('apply').onclick=async()=>{const {photos,...rest}=pending;data=rest;save();
+  try{await store('readwrite',o=>{o.clear();for(const k in photos)o.put(photos[k],k)})}catch{alertMsg('사진은 불러오지 못했어요.')}await loadPics();fill();$('apply').hidden=true;$('msg').textContent='백업을 불러왔어요.'};
+fill();go(0);
+loadPics();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+</script>
+</body>
+</html>
