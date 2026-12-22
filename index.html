@@ -188,6 +188,8 @@ nav button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:i
 <div id="shot" hidden><p>아이폰에서는 그림을 길게 눌러 '사진에 저장'을 할 수도 있어요.</p><img id="shotimg" alt="저장할 화면 그림"><button id="shotsave">JPG 저장</button><button id="shotclose">닫기</button></div>
 <style>
 .money-grid{margin:0 -12px}.money-grid .day,.money-grid .blank{min-height:0;height:60px;overflow:hidden}.money-grid .day.now{box-shadow:inset 0 0 0 2px var(--accent)}
+#grid .day.now{position:relative}
+#grid .day.now::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--accent);pointer-events:none;z-index:2}
 .money-grid em{font-style:normal;font-size:.68rem;text-align:right;margin-top:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #spend{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:2}
 #spend>div{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px;max-height:85%;overflow:auto}
@@ -232,6 +234,14 @@ nav{box-shadow:0 -4px 14px #2e393812}
 .pics>.words.over{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;background:#ffffffd9;max-height:45%;justify-content:flex-start}
 #pick>div{max-height:90svh;overflow:auto}
 #kpics{display:flex;justify-content:center;gap:8px;margin-top:8px}#kpics .slot{width:96px;aspect-ratio:3/4}#kpics .slot img{position:absolute;inset:0}
+.three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:12px}
+.three>div{min-width:0;min-height:68px;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center}
+.three b{font-size:1.15rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.three .t0{grid-row:span 2;background:var(--mint)}.three .t1{background:var(--sky)}.three .t2{background:var(--pink)}
+.sum.ysum{background:var(--sky)}
+.bs>div:last-child>.line.total{margin:0 0 6px;padding:10px 8px;border:0;border-radius:14px;background:var(--pink)}
+.bsfoot .sum:first-child,.bsfoot .sum:last-child{background:var(--gray)}
+.year thead th:first-child{text-align:center}
 </style>
 <div id="pick" hidden><div role="dialog" aria-labelledby="ktitle"><h2 id="ktitle"></h2>
 <div class="choices"><button id="kmemo" aria-pressed="false">달력에 메모·이미지</button><button id="kdetail">상세 페이지로</button></div>
@@ -271,13 +281,14 @@ async function loadPics(){
 }
 function calendar(){
   review();
-  $('mtitle').textContent=`2027년 ${month+1}월`;$('prev').disabled=month===0;$('next').disabled=month===11;
+  const [yy,mm]=MON[month];$('mtitle').textContent=`${yy}년 ${mm}월`;$('prev').disabled=month===0;$('next').disabled=month===MON.length-1;
   const cell=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e};
   const g=$('grid');g.replaceChildren(...[...'일월화수목금토'].map((c,i)=>cell('div',i?'dow':'dow sun',c)));
-  const first=new Date(2027,month,1).getDay(),last=new Date(2027,month+1,0).getDate();
+  const first=new Date(yy,mm-1,1).getDay(),last=new Date(yy,mm,0).getDate();
   for(let i=0;i<first;i++)g.append(cell('div','blank'));
   for(let n=1;n<=last;n++){
-    const key=`2027-${String(month+1).padStart(2,'0')}-${String(n).padStart(2,'0')}`,b=cell('button','day'),wd=(first+n-1)%7;
+    const key=`${yy}-${String(mm).padStart(2,'0')}-${String(n).padStart(2,'0')}`,b=cell('button','day'),wd=(first+n-1)%7,now=new Date();
+    if(now.getFullYear()===yy&&now.getMonth()+1===mm&&now.getDate()===n){b.classList.add('now');b.setAttribute('aria-current','date')}
     b.append(cell('b',wd?'':'sun',n));
     const memo=String(data.f['c'+key]||'').split('\n').filter(x=>x.trim()).slice(0,4),imgs=[0,1].map(i=>pics[key+':cal'+i]).filter(Boolean);
     if(!imgs.length)for(const t of memo)b.append(cell('span','',t));
@@ -288,16 +299,16 @@ function calendar(){
       if(memo.length&&imgs.length===1)box.append(words());
       for(const src of imgs){const d=cell('div','img');d.style.backgroundImage=`url("${src}")`;box.append(d)}
       if(memo.length&&imgs.length===2){const w=words();w.classList.add('over');box.append(w)}
-      b.setAttribute('aria-label',`${month+1}월 ${n}일, 이미지 ${imgs.length}장 ${memo.join(', ')}`);
+      b.setAttribute('aria-label',`${mm}월 ${n}일, 이미지 ${imgs.length}장 ${memo.join(', ')}`);
     }
-    b.onclick=()=>openPick(key,`${month+1}월 ${n}일`);
+    b.onclick=()=>openPick(key,`${mm}월 ${n}일`);
     g.append(b);
   }
   for(let i=first+last;i%7;i++)g.append(cell('div','blank'));
 }
-for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']])$(id).oninput=()=>{data.f[id+(month+1)]=$(id).value;save()};
+for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']])$(id).oninput=()=>{data.f[id+month]=$(id).value;save()};
 function review(){
-  for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']]){$(id+'t').textContent=`${month+1}월 ${name}`;$(id).value=data.f[id+(month+1)]||''}
+  for(const [id,name] of [['good','잘한 점'],['fix','수정할 점']]){$(id+'t').textContent=`${MON[month][1]}월 ${name}`;$(id).value=data.f[id+month]||''}
 }
 $('prev').onclick=()=>{month--;calendar()};$('next').onclick=()=>{month++;calendar()};
 
@@ -338,10 +349,13 @@ const DEBT=['부동산1 대출','부동산2 대출','부동산3 대출','부동�
 const net=t=>sumOf(t+'a',ASSET)-sumOf(t+'d',DEBT);
 const COMMON=['재산세','자동차 관련','관리비','TV인터넷OTT','도시가스비','경조사비','식비/생필품비','보험','남편 용돈','아내 용돈'];
 function budget(box,p,income,saving,cost){
-  const s=add('div','sum',box),i=()=>sumOf(p+'i',income),v=()=>sumOf(p+'s',saving),c=()=>sumOf(p+'c',cost);
-  line(s,'수입',()=>won(i()));line(s,'저축',()=>won(v()));line(s,'지출',()=>won(c()));
-  line(s,'남는 돈 (수입-저축-지출)',()=>won(i()-v()-c()),'total big');
-  line(s,'1년 저축액',()=>won(v()*12));
+  // 가계부 월 결산 상단과 같은 배치: 왼쪽 수입, 오른쪽 위 저축, 오른쪽 아래 지출
+  const top=add('div','three',box);
+  [['수입','i',income],['저축','s',saving],['지출','c',cost]].forEach(([g,x,list],gi)=>{
+    const d=add('div','t'+gi,top);add('span','',d,g);const v=add('b','',d);
+    totals.push(()=>v.textContent=won(sumOf(p+x,list)));
+  });
+  line(add('div','sum',box),'1년 저축액',()=>won(sumOf(p+'s',saving)*12),'total');
   card(box,'수입',p+'i',income,'수입 합계');card(box,'저축',p+'s',saving,'저축 합계');card(box,'지출',p+'c',cost,'지출 합계','식비/생필품비');
 }
 const INC=['남편월급','수입2','수입3','수입4','수입5'],SAV=['주식','펀드','예금','적금','연금'],EXP=['대출 이자',...COMMON,'자녀 관련','기부'];
@@ -349,6 +363,7 @@ const GROUPS=[['수입','bi',INC],['저축','bs',SAV],['지출','bc',EXP]],FOOD=
 const MON=[[2026,12],...[...Array(12)].map((_,i)=>[2027,i+1])];
 const today=new Date();
 let bsub=0,bm=Math.max(0,MON.findIndex(([y,m])=>y===today.getFullYear()&&m===today.getMonth()+1));
+month=bm; // 달력도 오늘이 있는 달부터
 const nameOf=(k,def)=>data.f[k+'n']||def,cm=n=>n.toLocaleString('ko-KR'),signed=n=>(n>0?'+':'')+cm(n);
 const pad=n=>String(n).padStart(2,'0'),lastDay=m=>new Date(MON[m][0],MON[m][1],0).getDate();
 const dayKey=(m,d)=>`d${MON[m][0]}-${pad(MON[m][1])}-${pad(d)}`;
@@ -392,9 +407,12 @@ function daily(box){
   add('p','hint',box,'날짜를 누르면 그날의 상세 페이지에서 적어요. 하루 예산을 넘으면 빨간색이에요.').style.margin='8px 0';
 }
 function settle(box){
-  const s=add('div','sum',box);
-  GROUPS.forEach(([g,p,list])=>line(s,'실제 '+g,()=>won(groupSum(bm,p,list))));
-  line(s,'남는 돈 (수입-저축-지출)',()=>won(groupSum(bm,'bi',INC)-groupSum(bm,'bs',SAV)-groupSum(bm,'bc',EXP)),'total big');
+  // 왼쪽 수입, 오른쪽 위 저축, 오른쪽 아래 지출
+  const top=add('div','three',box);
+  GROUPS.forEach(([g,p,list],gi)=>{
+    const d=add('div','t'+gi,top);add('span','',d,g);const v=add('b','',d);
+    totals.push(()=>v.textContent=won(groupSum(bm,p,list)));
+  });
   GROUPS.forEach(([g,p,list])=>{
     const c=add('div','card',box);c.dataset.t=g;add('h2','',c,g);
     list.forEach((def,i)=>{
@@ -418,7 +436,7 @@ function settle(box){
 function yearly(box){
   const g=add('div','block',box);add('h2','',g,'올해 목표');
   const t=add('textarea','',g);t.rows=4;t.setAttribute('aria-label','올해 목표');t.value=data.f.short||'';t.oninput=()=>{data.f.short=t.value;$('short').value=t.value;save()};
-  const s=add('div','sum',box);
+  const s=add('div','sum ysum',box);
   line(s,'2026.12 내 돈',()=>won(net('n')));line(s,'2027.12 내 돈',()=>won(net('e')));
   line(s,'1년 증감',()=>signed(net('e')-net('n'))+'원','total big');
   // 자산 탭과 같은 대차대조표 모양. 항목 이름은 자산 탭에서 적은 것을 따라감
@@ -429,6 +447,7 @@ function yearly(box){
       const c=add('div','card',side);add('h2','',c,title);
       list.forEach((def,i)=>{const name=data.f['n'+p+i+'n']||def,r=add('div','row',c);add('span','',r,name);amount(r,x+p+i,`${name} ${when}`)});
       line(c,title+' 합계',()=>won(sumOf(x+p,list)),'total');
+      if(p==='d')side.append(c.querySelector('.line.total'));
     });
     const eq=add('div','card equity',right);add('h2','',eq,'자본 (내 돈)');
     const ev=add('b','',eq);add('small','',eq,'자산 - 부채');totals.push(()=>ev.textContent=won(net(x)));
@@ -438,7 +457,7 @@ function yearly(box){
   });
   add('h2','',box,'월 예산과 실제 현금흐름');add('p','hint',box,'월 결산과 일 변동비 지출에 적은 값이 자동으로 모여요. 옆으로 밀어 보세요.').style.margin='0 0 8px';
   const tb=add('table','year',add('div','scroll',box)),hr=add('tr','',add('thead','',tb));
-  ['항목','예산',...MON.map(x=>(x[0]===2026?'26.':'')+x[1]+'월'),'합계','월 평균','차이'].forEach(x=>add('th','',hr,x));
+  ['항목','예산',...M.map(x=>x+'월'),'합계','월 평균','차이'].forEach(x=>add('th','',hr,x));
   const body=add('tbody','',tb);
   const row=(name,budgetV,vals,has,cls)=>{
     const tr=add('tr',cls,body);add('th','',tr,name);add('td','',tr,cm(budgetV));
@@ -447,8 +466,8 @@ function yearly(box){
     add('td','',tr,cm(total));add('td','',tr,n?cm(avg):'-');add('td','',tr,n?cm(budgetV-avg):'-');
   };
   GROUPS.forEach(([gn,p,list],gi)=>{
-    list.forEach((def,i)=>row(nameOf(p+i,def),num(p+i),MON.map((_,m)=>actual(m,p+i)),MON.map((_,m)=>entered(m,p+i))));
-    row(gn+' 합계',sumOf(p,list),MON.map((_,m)=>groupSum(m,p,list)),MON.map((_,m)=>list.some((_,i)=>entered(m,p+i))),'sumrow g'+gi);
+    list.forEach((def,i)=>row(nameOf(p+i,def),num(p+i),M.map((m)=>actual(m,p+i)),M.map((m)=>entered(m,p+i))));
+    row(gn+' 합계',sumOf(p,list),M.map((m)=>groupSum(m,p,list)),M.map((m)=>list.some((_,i)=>entered(m,p+i))),'sumrow g'+gi);
   });
   add('p','hint',box,'차이 = 예산 - 월 평균 (입력한 달 기준)').style.margin='8px 0';
 }
@@ -477,7 +496,7 @@ function money(){
     text(box,t+'when',now?'은퇴 목표 연도 (예: 20nn년)':'기준 시점 (예: 2026.12)','note');
     text(box,t+'fam','가족 나이 (예: 남편 nn살, 아내 nn살)','note');
     const bs=add('div','bs',box),left=add('div','',bs),right=add('div','',bs);
-    card(left,'자산',t+'a',ASSET,'자산 합계');card(right,'부채',t+'d',DEBT,'부채 합계');
+    card(left,'자산',t+'a',ASSET,'자산 합계');card(right,'부채',t+'d',DEBT,'부채 합계');right.append(right.querySelector('.line.total'));
     const eq=add('div','card equity',right);add('h2','',eq,'자본 (내 돈)');
     const ev=add('b','',eq);add('small','',eq,'자산 - 부채');totals.push(()=>ev.textContent=won(net(t)));
     const foot=add('div','bsfoot',box);
@@ -499,7 +518,7 @@ function money(){
       a.value=data.f['todo'+i]||'';a.oninput=()=>{data.f['todo'+i]=a.value;save()};
     });
     const l=add('div','card links',box);add('h2','',l,'연금 계산해 보기');
-    [['주택연금 계산','https://www.hf.go.kr/ko/sub03/sub03_02_02.do'],['국민연금 계산','https://csa.nps.or.kr/finance/pensionCal.do'],['개인연금 계산','https://www.nhlife.co.kr/ho/hn/HOHN0103P01.nhl#nhlife']]
+    [['주택연금 계산','https://www.hf.go.kr/ko/sub03/sub03_02_02.do'],['국민연금 계산','https://csa.nps.or.kr/ohkd/ntpsidnty/anpnctng/UHKD7701M0.do'],['개인연금 계산','https://www.nhlife.co.kr/ho/hn/HOHN0103P01.nhl#nhlife']]
       .forEach(([n,u])=>{const a=add('a','',l,n+' ↗');a.href=u;a.target='_blank';a.rel='noopener'});
   }
   totals.forEach(f=>f());
@@ -670,8 +689,8 @@ function openDay(k){
   const meals=add('div','shots',s6);['아침','점심','저녁'].forEach((n,i)=>slot(meals,k+':meal'+i,n));
   go(7);
 }
-function moveDay(n){const [y,m,d]=day.split('-').map(Number),t=new Date(y,m-1,d+n);if(t.getFullYear()===2027)month=t.getMonth();openDay(`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`)}
-$('dprev').onclick=()=>moveDay(-1);$('dnext').onclick=()=>moveDay(1);$('dback').onclick=()=>{const [y,m]=day.split('-').map(Number);if(from===5)bm=MON.findIndex(x=>x[0]===y&&x[1]===m);else if(y===2027)month=m-1;go(from)};
+function moveDay(n){const [y,m,d]=day.split('-').map(Number),t=new Date(y,m-1,d+n);month=MON.findIndex(x=>x[0]===t.getFullYear()&&x[1]===t.getMonth()+1);openDay(`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`)}
+$('dprev').onclick=()=>moveDay(-1);$('dnext').onclick=()=>moveDay(1);$('dback').onclick=()=>{const [y,m]=day.split('-').map(Number);if(from===5)bm=MON.findIndex(x=>x[0]===y&&x[1]===m);else month=MON.findIndex(x=>x[0]===y&&x[1]===m);go(from)};
 let picked=null;
 function openPick(k,title){
   picked=k;$('ktitle').textContent=title;$('kta').value=data.f['c'+k]||'';
